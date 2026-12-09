@@ -1,6 +1,6 @@
 {
   "name": "ldapjs-promise",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "LDAP client and server APIs",
   "type": "module",
   "main": "lib/index.js",
