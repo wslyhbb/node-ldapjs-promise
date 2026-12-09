@@ -1,11 +1,13 @@
-import { ok, equal } from 'node:assert';
+import { ok, equal, doesNotThrow } from 'node:assert';
 import {
   LDAPError,
   ConnectionError,
   AbandonedError,
   TimeoutError,
   ConstraintViolationError,
-  LDAP_OTHER
+  LDAP_OTHER,
+  getError,
+  LDAPResult
 } from '../lib/index.js';
 
 describe('errors', function () {
@@ -45,5 +47,17 @@ describe('errors', function () {
       equal(err.dn, '');
       equal(err.message, msg);
     });
+  });
+
+  it('should return a generic error for an unknown result code', function () {
+    // Status codes outside the known table (e.g. reserved/unassigned values)
+    // must not crash getError by dereferencing an undefined entry.
+    const res = new LDAPResult({ status: 22 });
+    let err;
+    doesNotThrow(function () {
+      err = getError(res);
+    });
+    ok(err instanceof LDAPError);
+    equal(err.code, LDAP_OTHER);
   });
 });
